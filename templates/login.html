@@ -1,1 +1,42 @@
-
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in | PeoplePulse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="auth-body">
+  <main class="auth-page">
+    <a class="brand auth-brand" href="{{ url_for('login') }}">
+      <span class="brand-icon">P</span>
+      <span>people<span class="brand-light">pulse</span></span>
+    </a>
+    <section class="auth-card" aria-labelledby="login-title">
+      <div class="auth-symbol" aria-hidden="true">✦</div>
+      <div class="eyebrow">WORKFORCE INTELLIGENCE</div>
+      <h1 id="login-title">Welcome back</h1>
+      <p class="auth-description">Sign in to continue to your PeoplePulse workspace.</p>
+      {% if error %}<div class="form-error" role="alert">{{ error }}</div>{% endif %}
+      <form method="post" action="{{ url_for('login') }}" class="auth-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ next_url }}">
+        <label class="login-field">
+          <span>Username</span>
+          <input name="username" type="text" autocomplete="username" required autofocus>
+        </label>
+        <label class="login-field">
+          <span>Password</span>
+          <input name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <button class="login-button" type="submit">Sign in <span aria-hidden="true">→</span></button>
+      </form>
+      <p class="auth-footnote">Access is limited to authorized workspace users.</p>
+    </section>
+    <footer class="auth-footer">PEOPLEPULSE <span>·</span> INTERNAL WORKSPACE</footer>
+  </main>
+</body>
+</html>
