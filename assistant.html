@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block page_content %}
+<section class="page-heading">
+  <div>
+    <div class="eyebrow">LOCAL WORKFORCE Q&A</div>
+    <h1>AI Assistant</h1>
+    <p>Ask supported questions about local workforce aggregates and model signals.</p>
+  </div>
+</section>
+<div class="notice"><span>ⓘ</span><div><strong>Private local mode</strong><br>This assistant uses simple local question matching and aggregate data only. No employee data is sent to an AI provider.</div></div>
+<section class="panel assistant-panel">
+  <div class="assistant-intro"><div class="assistant-avatar">✦</div><div><strong>PeoplePulse Assistant</strong><p>Try asking about overall attrition, departments, risk bands, income, or model signals.</p></div></div>
+  {% if error %}<div class="form-error" role="alert">{{ error }}</div>{% endif %}
+  {% if answer %}<div class="assistant-answer"><span class="answer-label">LOCAL DATA ANSWER</span><p>{{ answer }}</p></div>{% endif %}
+  <form method="post" action="{{ url_for('assistant') }}" class="assistant-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="sr-only" for="assistant-question">Your workforce question</label>
+    <textarea id="assistant-question" name="question" maxlength="500" rows="3" placeholder="e.g. Which department has the highest attrition rate?" required>{{ question }}</textarea>
+    <div class="form-actions"><span>Up to 500 characters · answers are descriptive, not causal</span><button type="submit">Ask locally <span>→</span></button></div>
+  </form>
+  <div class="sample-questions"><span>Example questions</span><a href="{{ url_for('assistant') }}?example=department">Which department has the highest attrition?</a><a href="{{ url_for('assistant') }}?example=risk">How many records are high risk?</a><a href="{{ url_for('assistant') }}?example=signals">What signals are associated with attrition?</a></div>
+</section>
+{% endblock %}

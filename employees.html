@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block page_content %}
+<section class="page-heading">
+  <div>
+    <div class="eyebrow">EMPLOYEE MANAGEMENT</div>
+    <h1>Employee directory</h1>
+    <p>Search employee records, add employees, or update working status.</p>
+  </div>
+  <a class="secondary-button" href="{{ url_for('add_employee') }}">+ Add employee</a>
+</section>
+{% if status %}<div class="notice" role="status"><span>✓</span><div>{{ status }}</div></div>{% endif %}
+<div class="notice"><span>ⓘ</span><div>Mark former employees as not active to retain their records. Existing monthly incomes are rescaled to 50,000–200,000 when needed; the source training CSV is not rewritten.</div></div>
+{% if result_count == 0 %}<div class="notice"><span>ⓘ</span><div>No employees match the current filters.</div></div>{% endif %}
+<section class="panel directory-panel">
+  <form method="get" action="{{ url_for('employees') }}" class="filter-form">
+    <label class="filter-field"><span>Search</span><input type="search" name="q" value="{{ query }}" placeholder="ID, name, department, role"></label>
+    <label class="filter-field"><span>Department</span><select name="department"><option value="">All departments</option>{% for item in departments %}<option value="{{ item }}" {% if item == selected_department %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>
+    <label class="filter-field"><span>Risk band</span><select name="tier"><option value="">All risk bands</option>{% for item in ['High', 'Medium', 'Low'] %}<option value="{{ item }}" {% if item == selected_tier %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>
+    <label class="filter-field"><span>Working status</span><select name="working_status"><option value="">All statuses</option>{% for item in ['Active', 'Not active'] %}<option value="{{ item }}" {% if item == selected_working_status %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>
+    <button type="submit">Apply filters</button>
+    <a class="clear-filters" href="{{ url_for('employees') }}">Clear</a>
+  </form>
+  <div class="directory-count">Showing {{ records|length }} of {{ result_count }} matching records</div>
+  <div class="table-wrap">
+    <table class="data-table directory-table">
+      <thead><tr><th>Employee</th><th>Working status</th><th>Department</th><th>Job role</th><th>Age</th><th>Monthly income</th><th>Risk</th><th></th></tr></thead>
+      <tbody>{% for employee in records %}
+      <tr>
+        <td><strong>{{ employee.display_name }}</strong><small class="table-subtext">{{ employee.EmployeeID }}</small></td>
+        <td><span class="working-status working-{{ 'active' if employee.WorkingStatus == 'Active' else 'inactive' }}">{{ employee.WorkingStatus }}</span></td>
+        <td>{{ employee.Department or '—' }}</td>
+        <td>{{ employee.JobRole or '—' }}</td>
+        <td>{{ employee.Age if employee.Age is not none else '—' }}</td>
+        <td>{% if employee.MonthlyIncome is not none %}{{ '{:,.0f}'.format(employee.MonthlyIncome) }}{% else %}—{% endif %}</td>
+        <td><span class="risk-pill risk-{{ employee.risk_tier|lower }}">{{ employee.risk_tier }} · {{ '%.0f'|format(employee.probability * 100) }}%</span></td>
+        <td><a class="table-link" href="{{ url_for('employee_profile', record_id=employee.RecordID) }}">Profile</a></td>
+      </tr>
+      {% else %}<tr><td colspan="8" class="empty-state">No matching employee records.</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+  {% if page_count > 1 %}
+  <nav class="pagination" aria-label="Employee pages">
+    {% if page > 1 %}<a href="{{ url_for('employees', q=query, department=selected_department, tier=selected_tier, working_status=selected_working_status, page=page-1) }}">← Previous</a>{% endif %}
+    <span>Page {{ page }} of {{ page_count }}</span>
+    {% if page < page_count %}<a href="{{ url_for('employees', q=query, department=selected_department, tier=selected_tier, working_status=selected_working_status, page=page+1) }}">Next →</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+<div class="notice analytics-caution"><span>ⓘ</span><div>Model risk is an estimate, not a personnel finding. Use employee data only for authorized, fair, and human-reviewed purposes.</div></div>
+{% endblock %}

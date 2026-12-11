@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block page_content %}
+<section class="page-heading">
+  <div>
+    <div class="eyebrow">WORKFORCE BREAKDOWN</div>
+    <h1>Analytics</h1>
+    <p>Attrition rates by department, age group, job role, and monthly income quartile.</p>
+  </div>
+</section>
+{% if is_demo %}<div class="notice"><span>ⓘ</span><div>Analytics use generated demo data. Results are illustrative only.</div></div>{% endif %}
+<section class="metric-grid analytics-kpis">
+  <article class="metric-card"><div class="metric-label">DEPARTMENTS</div><div class="metric-value">{{ summary.departments|length }}</div><div class="metric-foot">Groups in current data</div></article>
+  <article class="metric-card"><div class="metric-label">JOB ROLES</div><div class="metric-value">{{ summary.job_roles|length }}</div><div class="metric-foot">Groups in current data</div></article>
+  <article class="metric-card"><div class="metric-label">AVERAGE AGE</div><div class="metric-value">{% if summary.average_age is not none %}{{ '%.1f'|format(summary.average_age) }}{% else %}—{% endif %}</div><div class="metric-foot">Years</div></article>
+  <article class="metric-card"><div class="metric-label">MEDIAN MONTHLY INCOME</div><div class="metric-value">{% if summary.median_income is not none %}{{ '{:,.0f}'.format(summary.median_income) }}{% else %}—{% endif %}</div><div class="metric-foot">Source currency unspecified</div></article>
+</section>
+
+{% macro group_table(title, subtitle, groups) %}
+<article class="panel data-panel">
+  <div class="panel-heading"><div><h2>{{ title }}</h2><p>{{ subtitle }}</p></div></div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Group</th><th>Employees</th><th>Attrition</th><th>Rate</th></tr></thead>
+      <tbody>{% for item in groups %}
+        <tr><td>{{ item.label }}</td><td>{{ item.count }}</td><td>{{ item.leavers }}</td><td>{{ '%.1f'|format(item.attrition_rate * 100) }}%</td></tr>
+      {% else %}<tr><td colspan="4" class="empty-state">No data available</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+</article>
+{% endmacro %}
+
+<section class="analytics-grid analytics-tables">
+  {{ group_table('Department attrition', 'Observed rates by department', summary.departments) }}
+  {{ group_table('Age groups', 'Observed rates across age bands', summary.age_groups) }}
+  {{ group_table('Job roles', 'Observed rates by job role', summary.job_roles) }}
+  {{ group_table('Monthly income analysis', 'Quartiles calculated from the current dataset', summary.salary_groups) }}
+</section>
+<div class="notice analytics-caution"><span>ⓘ</span><div>These are descriptive associations, not causal findings. Group sizes vary; avoid making employment decisions from aggregate rates.</div></div>
+{% endblock %}
