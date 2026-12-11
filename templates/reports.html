@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block page_content %}
+<section class="page-heading">
+  <div>
+    <div class="eyebrow">DATA EXPORTS</div>
+    <h1>Reports</h1>
+    <p>Download an aggregate summary of the currently loaded workforce data and model evaluation.</p>
+  </div>
+</section>
+<section class="metric-grid report-summary">
+  <article class="metric-card"><div class="metric-label">EMPLOYEES</div><div class="metric-value">{{ summary.total }}</div></article>
+  <article class="metric-card"><div class="metric-label">ATTRITION RATE</div><div class="metric-value">{{ '%.1f'|format(summary.attrition_rate * 100) }}<small>%</small></div></article>
+  <article class="metric-card"><div class="metric-label">MODEL F1</div><div class="metric-value">{{ '%.1f'|format(dashboard.metrics.f1 * 100) }}<small>%</small></div></article>
+  <article class="metric-card"><div class="metric-label">ROC AUC</div><div class="metric-value">{{ '%.3f'|format(dashboard.metrics.roc_auc) }}</div></article>
+</section>
+<section class="report-download-grid">
+  <article class="panel report-download-card">
+    <div class="report-file-icon">CSV</div>
+    <h2>Analytics CSV</h2>
+    <p>Aggregate KPIs, model metrics, and attrition summaries by department, age group, role, and income quartile.</p>
+    <a class="primary-link" href="{{ url_for('download_csv_report') }}">Download CSV <span>↓</span></a>
+  </article>
+  <article class="panel report-download-card">
+    <div class="report-file-icon pdf-icon">PDF</div>
+    <h2>Workforce PDF</h2>
+    <p>A concise printable report with dataset totals, model performance, risk-band counts, and department summaries.</p>
+    <a class="primary-link" href="{{ url_for('download_pdf_report') }}">Download PDF <span>↓</span></a>
+  </article>
+</section>
+<div class="notice analytics-caution"><span>ⓘ</span><div>Exports contain aggregate statistics only; they do not include employee names or individual predictions. Verify any report before sharing.</div></div>
+{% endblock %}

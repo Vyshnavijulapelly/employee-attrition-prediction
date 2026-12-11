@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block page_content %}
+<section class="page-heading">
+  <div>
+    <div class="eyebrow">EMPLOYEE MANAGEMENT</div>
+    <h1>Add employee</h1>
+    <p>Enter the employee details to add them to the active local directory.</p>
+  </div>
+</section>
+<section class="panel predictor-panel">
+  {% if error %}<div class="form-error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" action="{{ url_for('add_employee') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-grid">
+      <label class="form-field">
+        <span>Employee ID</span>
+        <input name="EmployeeID" type="text" maxlength="80" value="{{ employee_id }}" required>
+      </label>
+      <label class="form-field">
+        <span>Employee name</span>
+        <input name="EmployeeName" type="text" maxlength="100" value="{{ employee_name }}" required>
+      </label>
+      {% for field in form_fields %}
+      <label class="form-field">
+        <span>{{ field.label }}</span>
+        {% if field.options %}
+        <select name="{{ field.name }}" required>
+          {% for option in field.options %}
+          <option value="{{ option }}" {% if option == field.value %}selected{% endif %}>{{ option|replace('_', ' ') }}</option>
+          {% endfor %}
+        </select>
+        {% else %}
+        <input name="{{ field.name }}" type="number" value="{{ field.value }}" min="{{ field.min }}" max="{{ field.max }}" step="1" required>
+        {% endif %}
+      </label>
+      {% endfor %}
+    </div>
+    <div class="form-actions">
+      <span>New records are marked active; no historical attrition outcome is assumed.</span>
+      <button type="submit">Add employee <span>→</span></button>
+    </div>
+  </form>
+</section>
+<div class="page-actions"><a class="secondary-button" href="{{ url_for('employees') }}">← Employee directory</a></div>
+{% endblock %}

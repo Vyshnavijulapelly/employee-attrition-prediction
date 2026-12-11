@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block page_content %}
+<section class="page-heading">
+  <div>
+    <div class="eyebrow">ACCOUNT & PREFERENCES</div>
+    <h1>Settings</h1>
+    <p>Manage your workspace profile and adjust how risk bands are displayed.</p>
+  </div>
+</section>
+<section class="settings-grid">
+  <article class="panel settings-card">
+    <div class="panel-heading"><div><h2>Account profile</h2><p>Environment-configured login</p></div><span class="panel-icon">◉</span></div>
+    <dl class="settings-details">
+      <div><dt>Username</dt><dd>{{ username }}</dd></div>
+      <div><dt>Sign-in method</dt><dd>Single local account</dd></div>
+      <div><dt>Password</dt><dd>Hidden for your security</dd></div>
+      <div><dt>Session lifetime</dt><dd>Up to 8 hours</dd></div>
+    </dl>
+    <p class="settings-help">Change username or password in the app environment, then restart the app. No password is stored in this profile.</p>
+  </article>
+  <article class="panel settings-card">
+    <div class="panel-heading"><div><h2>Risk display preference</h2><p>Controls the high-risk band in this browser session</p></div><span class="panel-icon">⚙</span></div>
+    {% if error %}<div class="form-error" role="alert">{{ error }}</div>{% endif %}
+    {% if saved %}<div class="settings-saved" role="status">Preference saved for this session.</div>{% endif %}
+    <form method="post" action="{{ url_for('settings') }}" class="settings-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label class="form-field" for="high-risk-threshold"><span>High-risk threshold (%)</span>
+        <input id="high-risk-threshold" name="high_risk_threshold" type="number" min="36" max="95" step="1" value="{{ '%.0f'|format(high_risk_threshold * 100) }}" required>
+      </label>
+      <p class="settings-help">Medium risk starts at 35%; high risk starts at your selected value. This preference resets when you sign out.</p>
+      <button type="submit">Save preference</button>
+    </form>
+  </article>
+</section>
+<div class="notice analytics-caution"><span>ⓘ</span><div>Risk thresholds change display categories only; they do not retrain the model or alter predicted probabilities.</div></div>
+{% endblock %}
